@@ -1,0 +1,80 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 70
+hide footbox
+title ERD. Данные сквозного сценария выпуска бета-главы
+hide circle
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+entity "users" as users {
+  * id : UUID <<PK, NN>>
+  --
+  * email : VARCHAR(254) <<UQ, NN>>
+  * role : VARCHAR(20) <<NN>>
+  * active : BOOLEAN <<NN>>
+}
+entity "books" as books {
+  * id : UUID <<PK, NN>>
+  --
+  * title : VARCHAR(200) <<NN>>
+  * is_beta : BOOLEAN <<NN>>
+}
+entity "book_authors" as ba {
+  * book_id : UUID <<PK, FK, NN>>
+  * author_id : UUID <<PK, FK, NN>>
+}
+entity "chapters" as chapters {
+  * id : UUID <<PK, NN>>
+  --
+  * book_id : UUID <<FK, NN, UQ1>>
+  * position : INTEGER <<NN, UQ1>>
+  * title : VARCHAR(200) <<NN>>
+}
+entity "chapter_versions" as versions {
+  * id : UUID <<PK, NN>>
+  --
+  * chapter_id : UUID <<FK, NN, UQ2>>
+  * author_id : UUID <<FK, NN>>
+  * version_no : INTEGER <<NN, UQ2>>
+  * storage_key : VARCHAR(500) <<UQ, NN>>
+  * state : VARCHAR(20) <<NN>>
+  * created_at : TIMESTAMPTZ <<NN>>
+}
+entity "releases" as releases {
+  * id : UUID <<PK, NN>>
+  --
+  * version_id : UUID <<FK, UQ, NN>>
+  * publisher_id : UUID <<FK, NN>>
+  * released_at : TIMESTAMPTZ <<NN>>
+}
+entity "outbox_events" as outbox {
+  * id : UUID <<PK, NN>>
+  --
+  * release_id : UUID <<FK, UQ, NN>>
+  * event_type : VARCHAR(100) <<NN>>
+  * schema_version : INTEGER <<NN>>
+  * payload : JSONB <<NN>>
+  * occurred_at : TIMESTAMPTZ <<NN>>
+  published_at : TIMESTAMPTZ <<NULL>>
+}
+users ||--o{ ba
+books ||--o{ ba
+books ||--o{ chapters
+chapters ||--o{ versions
+users ||--o{ versions
+users ||--o{ releases
+versions ||--o| releases
+releases ||--o| outbox
+legend bottom
+PK — первичный ключ; FK — внешний ключ; NN / * — обязательное поле.
+UQ — уникальное поле; UQ1 — UNIQUE(book_id, position).
+UQ2 — UNIQUE(chapter_id, version_no); PK book_authors составной.
+0..1 outbox в схеме: не более одного события на выпуск.
+Код UC-12 гарантирует выпуск + событие одной транзакцией.
+endlegend
+@enduml
