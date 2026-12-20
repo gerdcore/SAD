@@ -1,0 +1,65 @@
+{
+  "python": "3.12.16",
+  "postgresql": "17.12",
+  "test_summary": {
+    "tests": "41",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "health": {
+    "status": "ok",
+    "database": "postgresql"
+  },
+  "real_http": {
+    "first": {
+      "status": 201,
+      "body": {
+        "release_id": "53fc658c-bb5b-49b7-a016-94f1f6a36704",
+        "version_id": "40000000-0000-0000-0000-000000000001",
+        "publisher_id": "10000000-0000-0000-0000-000000000001",
+        "released_at": "2026-12-05T10:52:14.904847Z",
+        "created": true,
+        "notification_status": "recorded_in_outbox"
+      }
+    },
+    "replay": {
+      "status": 200,
+      "body": {
+        "release_id": "53fc658c-bb5b-49b7-a016-94f1f6a36704",
+        "version_id": "40000000-0000-0000-0000-000000000001",
+        "publisher_id": "10000000-0000-0000-0000-000000000001",
+        "released_at": "2026-12-05T10:52:14.904847Z",
+        "created": false,
+        "notification_status": "recorded_in_outbox"
+      }
+    },
+    "author": {
+      "status": 403,
+      "body": {
+        "code": "forbidden",
+        "detail": "Выпуск главы доступен только активному издателю"
+      }
+    },
+    "draft": {
+      "status": 409,
+      "body": {
+        "code": "not_ready",
+        "detail": "Автор ещё не опубликовал эту версию"
+      }
+    }
+  },
+  "persisted": {
+    "releases": 1,
+    "outbox_events": 1
+  },
+  "tables": [
+    "book_authors",
+    "books",
+    "chapter_versions",
+    "chapters",
+    "outbox_events",
+    "releases",
+    "users"
+  ]
+}
